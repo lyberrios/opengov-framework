@@ -1,0 +1,20 @@
+source:
+  source_id: budget-csv-001
+  source_name: Education Budget Dataset
+  organization: Ministry of Education
+  original_format: csv
+
+domain: budget
+
+common_fields:
+  external_id: RecordID
+  title: ProjectName
+  location: Region
+
+payload_fields:
+  fiscal_year: Year
+  category: Department
+  subcategory: Subcategory
+  amount_allocated: Allocated
+  amount_executed: Executed
+  currency: Currency

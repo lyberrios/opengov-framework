@@ -1,0 +1,20 @@
+source:
+  source_id: budget-excel-001
+  source_name: Municipal Budget Dataset
+  organization: Municipal Government
+  original_format: xlsx
+
+domain: budget
+
+common_fields:
+  external_id: Código
+  title: Proyecto
+  location: Región
+
+payload_fields:
+  fiscal_year: Año
+  category: Sector
+  subcategory: Subsector
+  amount_allocated: Presupuesto
+  amount_executed: Ejecutado
+  currency: Moneda
