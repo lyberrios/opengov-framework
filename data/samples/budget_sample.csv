@@ -1,0 +1,6 @@
+RecordID,ProjectName,Region,Year,Department,Subcategory,Allocated,Executed,Currency
+B001,School renovation,District A,2025,Education,Infrastructure,500000,320000,USD
+B002,Hospital equipment,District B,2025,Health,Equipment,300000,180000,USD
+B003,Road maintenance,District C,2025,Transport,Infrastructure,-10000,5000,USD
+B004,Digital classrooms,District A,2025,Education,Technology,250000,150000,USD
+B005,Public housing,District D,2025,Housing,Construction,invalid,100000,USD
