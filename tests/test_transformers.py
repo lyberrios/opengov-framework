@@ -154,3 +154,44 @@ def test_transform_preserves_raw_record(mapping, raw_record):
     RecordTransformer(mapping).transform(raw_record)
 
     assert raw_record == original
+
+
+def test_transform_deterministic_id(mapping, raw_record):
+    """Preserve record identity across transformations."""
+
+    transformer = RecordTransformer(mapping)
+
+    first = transformer.transform(raw_record)
+    second = transformer.transform(raw_record)
+
+    assert first.id == second.id
+    assert first.id.version == 5
+
+
+def test_transform_updated_record_identity(mapping, raw_record):
+    """Preserve identity when a budget amount changes."""
+
+    transformer = RecordTransformer(mapping)
+
+    first = transformer.transform(raw_record)
+
+    raw_record["Allocated"] = "600000.00"
+
+    second = transformer.transform(raw_record)
+
+    assert first.id == second.id
+    assert first.payload["amount_allocated"] != second.payload["amount_allocated"]
+
+
+def test_transform_fallback_identity(mapping, raw_record):
+    """Generate stable IDs without external identifiers."""
+
+    raw_record["RecordID"] = ""
+
+    transformer = RecordTransformer(mapping)
+
+    first = transformer.transform(raw_record)
+    second = transformer.transform(raw_record)
+
+    assert first.external_id is None
+    assert first.id == second.id

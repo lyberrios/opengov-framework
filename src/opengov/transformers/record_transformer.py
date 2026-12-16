@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from opengov.quality.identifiers import generate_record_id
 from opengov.schemas.base import PublicRecord, SourceInfo
 from opengov.schemas.registry import validate_record
 from opengov.transformers.mapping_loader import MappingConfig
@@ -77,6 +78,25 @@ class RecordTransformer:
             "source": source.model_dump(),
             "payload": payload,
         }
+        # Validate and normalize the complete record first.
+        record = validate_record(record_data)
 
-        # Validate both the common schema and domain payload.
-        return validate_record(record_data)
+        # Build a fallback identity from normalized record content.
+        fallback_data = record.model_dump(
+            mode="json",
+            exclude={
+                "id",
+                "source",
+                "quality_score",
+            },
+        )
+
+        # Generate a stable identifier for the validated record.
+        record_id = generate_record_id(
+            domain=record.domain,
+            source_id=record.source.source_id,
+            external_id=record.external_id,
+            fallback_data=fallback_data,
+        )
+
+        return record.model_copy(update={"id": record_id})
