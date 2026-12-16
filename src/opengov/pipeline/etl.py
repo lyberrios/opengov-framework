@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from opengov.connectors.base import BaseConnector
 from opengov.pipeline.models import PipelineResult, RejectedRecord
+from opengov.quality.quality_engine import DataQualityEngine
 from opengov.transformers.record_transformer import RecordTransformer
 
 
@@ -15,6 +16,7 @@ class ETLPipeline:
     ) -> None:
         self.connector = connector
         self.transformer = transformer
+        self.quality_engine = DataQualityEngine()
 
     def run(self) -> PipelineResult:
         """Execute the pipeline and return processing results."""
@@ -38,9 +40,6 @@ class ETLPipeline:
                     fetched_at=fetched_at,
                 )
 
-                # Collect successfully validated records.
-                result.accepted_records.append(record)
-
             except ValueError as error:
                 # Preserve rejected records for further inspection.
                 result.rejected_records.append(
@@ -50,5 +49,19 @@ class ETLPipeline:
                         error=str(error),
                     )
                 )
+                continue
+
+            # Evaluate the quality of the validated record.
+            quality_report = self.quality_engine.evaluate(record)
+
+            # Attach the quality score to the unified record.
+            record = record.model_copy(
+                update={
+                    "quality_score": quality_report.overall_score,
+                }
+            )
+
+            # Collect successfully validated and evaluated records.
+            result.accepted_records.append(record)
 
         return result

@@ -5,24 +5,40 @@ from opengov.transformers.record_transformer import RecordTransformer
 
 
 def main() -> None:
-    # Configure the data source.
     connector = CSVConnector("data/samples/budget_sample.csv")
-
-    # Load semantic mapping rules.
     mapping = load_mapping("configs/mappings/budget_csv.yaml")
-
-    # Initialize the transformer and pipeline.
     transformer = RecordTransformer(mapping)
-    pipeline = ETLPipeline(connector, transformer)
 
-    # Execute the pipeline.
+    pipeline = ETLPipeline(connector, transformer)
     result = pipeline.run()
 
-    # Display processing statistics.
+    # Display pipeline processing statistics.
     print("Total:", result.total_records)
     print("Accepted:", result.accepted_count)
     print("Rejected:", result.rejected_count)
     print("Success rate:", result.success_rate)
+
+    # Display individual record quality scores.
+    print("\n--- Data Quality Report ---")
+
+    for record in result.accepted_records:
+        if record.quality_score is not None:
+            print(
+                f"{record.external_id} | "
+                f"{record.title} | "
+                f"Quality: {record.quality_score:.2%}"
+            )
+
+    # Calculate the average quality of accepted records.
+    scores = [
+        record.quality_score
+        for record in result.accepted_records
+        if record.quality_score is not None
+    ]
+
+    if scores:
+        average_quality = sum(scores) / len(scores)
+        print(f"\nAverage quality: {average_quality:.2%}")
 
 
 if __name__ == "__main__":

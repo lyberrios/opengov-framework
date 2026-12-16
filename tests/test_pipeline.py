@@ -175,3 +175,164 @@ def test_pipeline_missing_source(tmp_path, mapping_file):
 
     with pytest.raises(FileNotFoundError):
         pipeline.run()
+
+
+@pytest.fixture
+def quality_mapping_file(tmp_path):
+    """Create a mapping containing all expected quality fields."""
+
+    path = tmp_path / "quality_mapping.yaml"
+
+    path.write_text(
+        """
+source:
+  source_id: test-quality-pipeline
+  source_name: Quality Test Budget
+  organization: Test Ministry
+  original_format: csv
+
+domain: budget
+
+common_fields:
+  external_id: RecordID
+  title: ProjectName
+  location: Region
+
+payload_fields:
+  fiscal_year: Year
+  category: Department
+  subcategory: Subcategory
+  amount_allocated: Allocated
+  amount_executed: Executed
+  currency: Currency
+""",
+        encoding="utf-8",
+    )
+
+    return path
+
+
+@pytest.fixture
+def quality_csv_file(tmp_path):
+    """Create records representing different quality scenarios."""
+
+    path = tmp_path / "quality_budget.csv"
+
+    path.write_text(
+        "RecordID,ProjectName,Region,Year,Department,"
+        "Subcategory,Allocated,Executed,Currency\n"
+        "B001,School renovation,District A,2025,Education,"
+        "Infrastructure,500000,320000,USD\n"
+        "B002,Hospital equipment,,2025,Health,"
+        "Equipment,300000,180000,USD\n"
+        "B003,Road maintenance,District C,2025,Transport,"
+        "Infrastructure,200000,250000,USD\n"
+        "B004,Public housing,District D,2025,Housing,"
+        "Construction,-10000,5000,USD\n",
+        encoding="utf-8",
+    )
+
+    return path
+
+
+def test_pipeline_assigns_quality_score(
+    quality_csv_file,
+    quality_mapping_file,
+):
+    """Assign a valid quality score to every accepted record."""
+
+    pipeline = create_pipeline(
+        quality_csv_file,
+        quality_mapping_file,
+    )
+    result = pipeline.run()
+
+    assert result.accepted_count == 3
+
+    for record in result.accepted_records:
+        assert record.quality_score is not None
+        assert 0 <= record.quality_score <= 1
+
+
+def test_pipeline_complete_record_quality(
+    quality_csv_file,
+    quality_mapping_file,
+):
+    """Assign a perfect score to a complete consistent record."""
+
+    pipeline = create_pipeline(
+        quality_csv_file,
+        quality_mapping_file,
+    )
+    result = pipeline.run()
+
+    record = next(
+        record for record in result.accepted_records if record.external_id == "B001"
+    )
+
+    assert record.quality_score == 1.0
+
+
+def test_pipeline_incomplete_record_quality(
+    quality_csv_file,
+    quality_mapping_file,
+):
+    """Assign a lower score when expected information is missing."""
+
+    pipeline = create_pipeline(
+        quality_csv_file,
+        quality_mapping_file,
+    )
+    result = pipeline.run()
+
+    record = next(
+        record for record in result.accepted_records if record.external_id == "B002"
+    )
+
+    expected_score = 0.7 * (8 / 9) + 0.3
+
+    assert record.location is None
+    assert record.quality_score == pytest.approx(
+        expected_score,
+        abs=0.0001,
+    )
+
+
+def test_pipeline_accepts_quality_warning(
+    quality_csv_file,
+    quality_mapping_file,
+):
+    """Accept valid records with budget consistency warnings."""
+
+    pipeline = create_pipeline(
+        quality_csv_file,
+        quality_mapping_file,
+    )
+    result = pipeline.run()
+
+    record = next(
+        record for record in result.accepted_records if record.external_id == "B003"
+    )
+
+    assert record.quality_score == pytest.approx(0.7)
+    assert result.accepted_count == 3
+
+
+def test_pipeline_rejects_invalid_records(
+    quality_csv_file,
+    quality_mapping_file,
+):
+    """Reject invalid records before quality evaluation."""
+
+    pipeline = create_pipeline(
+        quality_csv_file,
+        quality_mapping_file,
+    )
+    result = pipeline.run()
+
+    assert result.rejected_count == 1
+    assert result.rejected_records[0].raw_record["RecordID"] == "B004"
+
+    accepted_ids = [record.external_id for record in result.accepted_records]
+
+    assert "B004" not in accepted_ids
