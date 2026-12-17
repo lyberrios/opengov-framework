@@ -47,6 +47,9 @@ class ETLPipeline:
                         row_number=row_number,
                         raw_record=raw_record.copy(),
                         error=str(error),
+                        source_id=result.source_id,
+                        error_type=type(error).__name__,
+                        rejected_at=datetime.now(UTC),
                     )
                 )
                 continue

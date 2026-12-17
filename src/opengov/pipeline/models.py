@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from opengov.schemas.base import PublicRecord
@@ -11,6 +12,9 @@ class RejectedRecord:
     row_number: int
     raw_record: dict[str, Any]
     error: str
+    source_id: str
+    error_type: str
+    rejected_at: datetime
 
 
 @dataclass

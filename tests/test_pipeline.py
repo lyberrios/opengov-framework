@@ -336,3 +336,87 @@ def test_pipeline_rejects_invalid_records(
     accepted_ids = [record.external_id for record in result.accepted_records]
 
     assert "B004" not in accepted_ids
+
+
+def test_rejected_record_source_id(csv_file, mapping_file):
+    """Preserve the source identity of rejected records."""
+
+    pipeline = create_pipeline(csv_file, mapping_file)
+    result = pipeline.run()
+
+    rejected = result.rejected_records[0]
+
+    assert rejected.source_id == "test-pipeline"
+    assert rejected.source_id == result.source_id
+
+
+def test_rejected_record_error_type(csv_file, mapping_file):
+    """Preserve the validation exception type."""
+
+    pipeline = create_pipeline(csv_file, mapping_file)
+    result = pipeline.run()
+
+    rejected = result.rejected_records[0]
+
+    assert rejected.error_type == "ValidationError"
+
+
+def test_rejected_record_timestamp(csv_file, mapping_file):
+    """Record the rejection time using a UTC timestamp."""
+
+    from datetime import UTC, datetime
+
+    pipeline = create_pipeline(csv_file, mapping_file)
+
+    before = datetime.now(UTC)
+    result = pipeline.run()
+    after = datetime.now(UTC)
+
+    rejected = result.rejected_records[0]
+
+    assert rejected.rejected_at.tzinfo == UTC
+    assert before <= rejected.rejected_at <= after
+
+
+def test_rejected_record_mapping_error(tmp_path, mapping_file):
+    """Identify transformation errors caused by missing columns."""
+
+    path = tmp_path / "missing_column.csv"
+
+    path.write_text(
+        "RecordID,ProjectName,Year,Department,Allocated\n"
+        "B001,School renovation,2025,Education,500000\n",
+        encoding="utf-8",
+    )
+
+    pipeline = create_pipeline(path, mapping_file)
+    result = pipeline.run()
+
+    assert result.accepted_count == 0
+    assert result.rejected_count == 1
+
+    rejected = result.rejected_records[0]
+
+    assert rejected.error_type == "ValueError"
+    assert "Currency" in rejected.error
+
+
+def test_rejection_metadata_preserves_original_data(
+    csv_file,
+    mapping_file,
+):
+    """Ensure diagnostic metadata does not alter source data."""
+
+    pipeline = create_pipeline(csv_file, mapping_file)
+    result = pipeline.run()
+
+    rejected = result.rejected_records[0]
+
+    assert rejected.raw_record == {
+        "RecordID": "B002",
+        "ProjectName": "Hospital equipment",
+        "Year": "2025",
+        "Department": "Health",
+        "Allocated": "-10000",
+        "Currency": "USD",
+    }
