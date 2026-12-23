@@ -1,0 +1,134 @@
+.stApp {--og-bg:#f3f2ee;--og-panel:#fff;--og-ink:#1c2430;--og-muted:#5d6672;--og-line:#d8d5cc;--og-accent:#1f4e79;--og-bad:#9a3b1b;--og-track:#e7e4dc;background:var(--og-bg);color:var(--og-ink);}
+@media(prefers-color-scheme:dark){.stApp{--og-bg:#14181e;--og-panel:#1b2128;--og-ink:#e6e8ea;--og-muted:#9aa3ad;--og-line:#39424c;--og-accent:#6fa3d4;--og-bad:#e08a6a;--og-track:#2a323b;}}
+.stApp, .stApp p, .stApp label {font-family:'IBM Plex Sans',system-ui,sans-serif;}
+.stApp label, .stApp [data-testid="stCaptionContainer"] p {color:var(--og-muted);}
+.stApp [data-testid="stHeader"] {background:var(--og-bg);}
+.block-container {max-width:1200px;padding-top:3.5rem;}
+.og-header {background:#1a2b44;color:#fff;padding:22px 24px;border-bottom:3px solid #1f4e79;}
+.og-header h1 {font:600 30px/1.2 'Source Serif 4',Georgia,serif;color:#fff;margin:0;padding:0;}
+.og-header p,.og-header small {color:#c6d0dc;margin:4px 0;}
+.og-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--og-line);background:var(--og-panel);}
+.og-kpis>div {padding:16px 20px;border-left:1px solid var(--og-line);}
+.og-kpis>div:first-child {border-left:0;}
+.og-kpis small {display:block;color:var(--og-muted);font-size:12px;}
+.og-kpis strong {display:block;font:600 34px/1.4 'Source Serif 4',Georgia,serif;font-variant-numeric:tabular-nums;}
+.og-panel {background:var(--og-panel);border:1px solid var(--og-line);color:var(--og-ink);font-size:14px;}
+.og-heading {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 20px;border-bottom:1px solid var(--og-line);}
+.og-heading h2 {font:600 19px/1.3 'Source Serif 4',Georgia,serif;color:var(--og-ink);margin:0;padding:0;}
+.og-heading small,.og-footer {color:var(--og-muted);font-size:12px;}
+.og-scroll {overflow-x:auto;}
+.og-panel table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+.og-panel th,.og-panel td {text-align:left;padding:10px 14px;border:0;border-bottom:1px solid var(--og-line);vertical-align:top;overflow-wrap:anywhere;}
+.og-panel th {font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--og-muted);font-weight:500;}
+.og-panel code {background:transparent;color:inherit;font-size:12px;padding:0;}
+.og-panel tr:last-child td {border-bottom:0;}
+.og-bar {display:grid;grid-template-columns:minmax(100px,180px) 1fr minmax(100px,auto);gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--og-line);}
+.og-bar:last-child {border-bottom:0;}
+.og-track {height:10px;background:var(--og-track);}
+.og-track>div {height:100%;background:var(--og-accent);}
+.og-number {text-align:right;font-variant-numeric:tabular-nums;}
+.rejected,.og-panel code.rejected,.low-quality {color:var(--og-bad);}
+.og-footer {border-top:1px solid var(--og-line);padding:14px 0;}
+@media(max-width:650px){.og-kpis{grid-template-columns:1fr}.og-kpis>div{border-left:0;border-top:1px solid var(--og-line)}.og-kpis>div:first-child{border-top:0}.og-bar{grid-template-columns:1fr auto}.og-track{grid-column:1/-1;order:3}}
+
+/* Rejection audit log typography */
+
+.audit-date {
+    display: block;
+    white-space: nowrap;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.audit-time {
+    display: block;
+    white-space: nowrap;
+    color: var(--og-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.audit-source {
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.audit-rule {
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--og-bad);
+}
+
+.audit-description {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.og-panel code.audit-field {
+    display: block;
+    margin-top: 4px;
+    color: var(--og-muted);
+    font-size: 11px;
+}
+
+/* Audit table column alignment */
+
+.og-panel table:has(.audit-date) {
+    min-width: 850px;
+    table-layout: fixed;
+}
+
+.og-panel table:has(.audit-date) th {
+    white-space: nowrap;
+}
+
+.og-panel table:has(.audit-date) th:nth-child(1) {
+    width: 18%;
+}
+
+.og-panel table:has(.audit-date) th:nth-child(2) {
+    width: 6%;
+}
+
+.og-panel table:has(.audit-date) th:nth-child(3) {
+    width: 18%;
+}
+
+.og-panel table:has(.audit-date) th:nth-child(4) {
+    width: 24%;
+}
+
+.og-panel table:has(.audit-date) th:nth-child(5) {
+    width: 34%;
+}
+
+.og-panel table:has(.audit-date) td:nth-child(2),
+.og-panel table:has(.audit-date) th:nth-child(2) {
+    text-align: center;
+}
+
+
+
+.stApp [data-testid="stExpander"] {
+    border: 1px solid var(--og-line);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.stApp,
+.stApp p,
+.stApp label,
+.stApp button,
+.stApp input,
+.stApp table,
+.stApp small,
+.og-header h1,
+.og-heading h2,
+.og-kpis strong {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.og-panel code {
+    font-family: Consolas, "Courier New", monospace;
+}
