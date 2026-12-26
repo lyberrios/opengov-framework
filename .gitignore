@@ -31,3 +31,6 @@ dist/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Synthetic demonstration database
+!data/samples/budget_transport.sqlite

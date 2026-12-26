@@ -6,13 +6,21 @@ source:
 
 domain: budget
 
+source:
+  source_id: budget-sqlite-001
+  source_name: Public Finance Dataset
+  organization: Ministry of Finance
+  original_format: sql
+
+domain: budget
+
 common_fields:
   external_id: budget_id
   title: program_name
   location: district
 
 payload_fields:
-  fiscal_year: fiscal_period
+  fiscal_year: fiscal_year
   category: category
   subcategory: subcategory
   amount_allocated: allocated_amount
